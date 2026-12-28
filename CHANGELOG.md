@@ -16,6 +16,20 @@ Maintaining this file:
 
 ## [Unreleased]
 
+### Fixed
+
+- The Expo config plugin now adds Middleware's CocoaPods specs repo to
+  `ios/Podfile`. Without it, `pod install` couldn't find `MiddlewareRum` 2.3.1
+  or later, which this SDK needs. Set `cocoapodsSpecsSource: false` to manage
+  Podfile sources yourself.
+- The Expo config plugin now adds `pod 'Reachability', :modular_headers => true`
+  to Expo's Podfile. It skipped every Expo app before, because Expo's Podfile
+  always contains `use_frameworks!` lines that only apply when frameworks are
+  turned on.
+- The Expo config plugin no longer sets the iOS deployment target to 13.0 when
+  the app doesn't set one. That lowered the target below Expo's default of 15.1,
+  which Expo's own pods need.
+
 ## [2.3.2] - 2026-11-03
 
 ### Added

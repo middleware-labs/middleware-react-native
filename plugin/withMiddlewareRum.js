@@ -17,7 +17,10 @@
  *   iosDeploymentTarget  - min iOS deployment target          (default 13.0)
  *   jetifierIgnorelist   - add android.jetifier.ignorelist    (default true)
  *   reachabilityModularHeaders - Podfile `pod 'Reachability', :modular_headers => true`
- *                          when the app builds pods as static libraries (default true)
+ *                          unless the Podfile always uses frameworks (default true)
+ *   cocoapodsSpecsSource - add Middleware's CocoaPods specs repo as a Podfile
+ *                          source, where new MiddlewareRum versions are
+ *                          published (default true)
  */
 
 const {
@@ -27,6 +30,12 @@ const {
   withPodfile,
   withPodfileProperties,
 } = require('@expo/config-plugins');
+const {
+  isVersionBelow,
+  addCocoapodsSpecsSource,
+  addReachabilityModularHeaders,
+  nextDeploymentTarget,
+} = require('./podfile');
 
 const DEFAULTS = {
   kotlinVersion: '2.0.21',
@@ -34,25 +43,8 @@ const DEFAULTS = {
   iosDeploymentTarget: '13.0',
   jetifierIgnorelist: true,
   reachabilityModularHeaders: true,
+  cocoapodsSpecsSource: true,
 };
-
-/** Compares dotted version strings without pulling in semver. */
-function isVersionBelow(current, minimum) {
-  const a = String(current)
-    .split('.')
-    .map((n) => parseInt(n, 10) || 0);
-  const b = String(minimum)
-    .split('.')
-    .map((n) => parseInt(n, 10) || 0);
-  for (let i = 0; i < Math.max(a.length, b.length); i++) {
-    const x = a[i] || 0;
-    const y = b[i] || 0;
-    if (x !== y) {
-      return x < y;
-    }
-  }
-  return false;
-}
 
 function setGradleProperty(properties, key, value) {
   const existing = properties.find(
@@ -134,49 +126,41 @@ const withMiddlewareKotlinVersion = (config, opts) =>
     return cfg;
   });
 
-/** The MiddlewareRum pod needs iOS >= 13.0. */
+/**
+ * The MiddlewareRum pod needs iOS >= 13.0. Only an explicitly pinned, lower
+ * target is raised: see nextDeploymentTarget.
+ */
 const withMiddlewareDeploymentTarget = (config, opts) =>
   withPodfileProperties(config, (cfg) => {
-    const current = cfg.modResults['ios.deploymentTarget'];
-    if (!current || isVersionBelow(current, opts.iosDeploymentTarget)) {
-      cfg.modResults['ios.deploymentTarget'] = opts.iosDeploymentTarget;
+    const next = nextDeploymentTarget(
+      cfg.modResults['ios.deploymentTarget'],
+      opts.iosDeploymentTarget
+    );
+    if (next) {
+      cfg.modResults['ios.deploymentTarget'] = next;
     }
     return cfg;
   });
 
-/**
- * Reachability (a transitive MiddlewareRum dependency) has no modulemap, so
- * Swift can't import it when pods build as static libraries. Skipped when the
- * app uses frameworks (`expo-build-properties` useFrameworks), where CocoaPods
- * generates the module for us.
- */
+/** Without Middleware's specs repo, `pod install` can't find current MiddlewareRum versions. */
+const withMiddlewareCocoapodsSpecs = (config, opts) =>
+  withPodfile(config, (cfg) => {
+    if (opts.cocoapodsSpecsSource) {
+      cfg.modResults.contents = addCocoapodsSpecsSource(
+        cfg.modResults.contents
+      );
+    }
+    return cfg;
+  });
+
+/** See addReachabilityModularHeaders. */
 const withMiddlewareReachability = (config, opts) =>
   withPodfile(config, (cfg) => {
-    if (!opts.reachabilityModularHeaders) {
-      return cfg;
+    if (opts.reachabilityModularHeaders) {
+      cfg.modResults.contents = addReachabilityModularHeaders(
+        cfg.modResults.contents
+      );
     }
-    const contents = cfg.modResults.contents;
-    if (
-      contents.includes("pod 'Reachability'") ||
-      contents.includes('pod "Reachability"')
-    ) {
-      return cfg;
-    }
-    if (/^\s*use_frameworks!/m.test(contents)) {
-      return cfg;
-    }
-
-    const anchor = /(\n\s*)(use_expo_modules!|config = use_native_modules!)/;
-    const match = contents.match(anchor);
-    if (!match) {
-      return cfg;
-    }
-    cfg.modResults.contents = contents.replace(
-      anchor,
-      `${match[1]}# @middleware.io/middleware-react-native: Reachability ships no modulemap` +
-        `${match[1]}pod 'Reachability', :modular_headers => true` +
-        `${match[1]}${match[2]}`
-    );
     return cfg;
   });
 
@@ -186,6 +170,7 @@ const withMiddlewareRum = (config, options = {}) => {
   config = withMiddlewareKotlinVersion(config, opts);
   config = withMiddlewareDeploymentTarget(config, opts);
   config = withMiddlewareReachability(config, opts);
+  config = withMiddlewareCocoapodsSpecs(config, opts);
   return config;
 };
 
