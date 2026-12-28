@@ -48,9 +48,7 @@ requirements:
   Jetifier, add `android.jetifier.ignorelist=jackson-core` to
   `gradle.properties`.
 - **iOS**: deployment target **13.0+**, CocoaPods (the `MiddlewareRum` pod
-  is pulled automatically). When building pods as static libraries (the
-  default), add `pod 'Reachability', :modular_headers => true` to your
-  Podfile. Also add these sources to the top of `ios/Podfile`:
+  is pulled automatically). Add these sources to the top of `ios/Podfile`:
 
   ```ruby
   source 'https://github.com/middleware-labs/cocoapods-specs.git'
@@ -106,7 +104,6 @@ its own:
 | Kotlin Gradle Plugin >= 2.0.21 | `android-sdk` 3.x is compiled with Kotlin 2.0.21 metadata |
 | `compileSdkVersion` >= 35 | required by `android-sdk` 3.x (an already-higher value is left alone) |
 | iOS deployment target >= 13.0 | minimum for the `MiddlewareRum` pod. Only a lower target you set is raised; with none set, Expo's own default applies |
-| `pod 'Reachability', :modular_headers => true` | Reachability ships no modulemap, so `pod install` refuses it under static libraries (skipped when the Podfile always has `use_frameworks!`) |
 | `source 'https://github.com/middleware-labs/cocoapods-specs.git'` (and the CocoaPods CDN) at the top of `ios/Podfile` | new `MiddlewareRum` versions are published only to Middleware's specs repo. The CDN is added only when the Podfile names no sources of its own |
 
 Options, if you need to override a default:
@@ -120,7 +117,6 @@ Options, if you need to override a default:
         "compileSdkVersion": 35,
         "iosDeploymentTarget": "13.0",
         "jetifierIgnorelist": true,
-        "reachabilityModularHeaders": true,
         "cocoapodsSpecsSource": true
       }]
     ]

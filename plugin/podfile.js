@@ -47,47 +47,6 @@ function addCocoapodsSpecsSource(contents) {
 }
 
 /**
- * Whether the Podfile always builds pods as frameworks. Expo's template has
- * `use_frameworks! ... if ...` lines that only apply when `ios.useFrameworks`
- * or USE_FRAMEWORKS is set, so those don't count.
- */
-function alwaysUsesFrameworks(contents) {
-  return contents
-    .split('\n')
-    .some(
-      (line) =>
-        /^\s*use_frameworks!/.test(line) && !/\s(if|unless)\s/.test(line)
-    );
-}
-
-/**
- * Reachability (a transitive MiddlewareRum dependency) defines no module, so
- * `pod install` refuses it under static libraries. Asking for modular headers
- * changes nothing when pods are built as frameworks, which define modules
- * anyway, so only a Podfile that always uses frameworks is skipped.
- */
-function addReachabilityModularHeaders(contents) {
-  if (
-    contents.includes("pod 'Reachability'") ||
-    contents.includes('pod "Reachability"') ||
-    alwaysUsesFrameworks(contents)
-  ) {
-    return contents;
-  }
-  const anchor = /(\n\s*)(use_expo_modules!|config = use_native_modules!)/;
-  const match = contents.match(anchor);
-  if (!match) {
-    return contents;
-  }
-  return contents.replace(
-    anchor,
-    `${match[1]}${MARKER} Reachability ships no modulemap` +
-      `${match[1]}pod 'Reachability', :modular_headers => true` +
-      `${match[1]}${match[2]}`
-  );
-}
-
-/**
  * The deployment target to write to Podfile.properties.json, or undefined to
  * leave it alone. When none is set, Expo's Podfile falls back to its own
  * default (15.1 on SDK 52 and later), which is above MiddlewareRum's 13.0;
@@ -105,6 +64,5 @@ module.exports = {
   CDN_SOURCE,
   isVersionBelow,
   addCocoapodsSpecsSource,
-  addReachabilityModularHeaders,
   nextDeploymentTarget,
 };

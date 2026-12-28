@@ -18,16 +18,22 @@ Maintaining this file:
 
 ## [2.3.3] - 2026-12-28
 
+### Changed
+
+- iOS now requires `MiddlewareRum` 2.3.3 or a newer 2.x version, which no
+  longer depends on `Reachability`. You can remove
+  `pod 'Reachability', :modular_headers => true` from `ios/Podfile`. Keep it
+  only if your app imports Reachability itself. Run `pod update MiddlewareRum`
+  in `ios/`.
+- The Expo config plugin no longer adds a Reachability pod, and its
+  `reachabilityModularHeaders` option is ignored.
+
 ### Fixed
 
 - The Expo config plugin now adds Middleware's CocoaPods specs repo to
   `ios/Podfile`. Without it, `pod install` couldn't find `MiddlewareRum` 2.3.1
   or later, which this SDK needs. Set `cocoapodsSpecsSource: false` to manage
   Podfile sources yourself.
-- The Expo config plugin now adds `pod 'Reachability', :modular_headers => true`
-  to Expo's Podfile. It skipped every Expo app before, because Expo's Podfile
-  always contains `use_frameworks!` lines that only apply when frameworks are
-  turned on.
 - The Expo config plugin no longer sets the iOS deployment target to 13.0 when
   the app doesn't set one. That lowered the target below Expo's default of 15.1,
   which Expo's own pods need.
