@@ -33,10 +33,6 @@ end
 target 'MiddlewareReactNativeExample' do
   config = use_native_modules!
 
-  # MiddlewareRum (Swift) needs module maps for its ObjC dependency when
-  # building as static libraries.
-  pod 'Reachability', :modular_headers => true
-
   use_react_native!(
     :path => config[:reactNativePath],
     # Enables Flipper.

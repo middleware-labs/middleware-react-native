@@ -13,15 +13,14 @@ PODS:
     - ReactCommon/turbomodule/core (= 0.73.1)
   - fmt (6.2.1)
   - glog (0.3.5)
-  - middleware-react-native (2.3.2):
+  - middleware-react-native (2.3.3):
     - glog
-    - MiddlewareRum (~> 2.3.1)
+    - MiddlewareRum (~> 2.3.3)
     - RCT-Folly (= 2022.05.16.00)
     - React-Core
-  - MiddlewareRum (2.3.1):
+  - MiddlewareRum (2.3.3):
     - DeviceKit (~> 5.4)
     - PLCrashReporter (~> 1.11)
-    - Reachability (~> 3.7)
     - SWCompression (~> 4.8)
     - SwiftProtobuf (~> 1.27.0)
   - PLCrashReporter (1.12.0)
@@ -46,7 +45,6 @@ PODS:
     - FBLazyVector (= 0.73.1)
     - RCTRequired (= 0.73.1)
     - React-Core (= 0.73.1)
-  - Reachability (3.7.7)
   - React (0.73.1):
     - React-Core (= 0.73.1)
     - React-Core/DevSupport (= 0.73.1)
@@ -1096,7 +1094,6 @@ DEPENDENCIES:
   - RCT-Folly/Fabric (from `../node_modules/react-native/third-party-podspecs/RCT-Folly.podspec`)
   - RCTRequired (from `../node_modules/react-native/Libraries/RCTRequired`)
   - RCTTypeSafety (from `../node_modules/react-native/Libraries/TypeSafety`)
-  - Reachability
   - React (from `../node_modules/react-native/`)
   - React-callinvoker (from `../node_modules/react-native/ReactCommon/callinvoker`)
   - React-Codegen (from `build/generated/ios`)
@@ -1149,7 +1146,6 @@ SPEC REPOS:
     - DeviceKit
     - fmt
     - PLCrashReporter
-    - Reachability
     - SocketRocket
     - SWCompression
     - SwiftProtobuf
@@ -1267,13 +1263,12 @@ SPEC CHECKSUMS:
   FBReactNativeSpec: df0ebe69acd14ce0be0269cf75b6e338a727259b
   fmt: ff9d55029c625d3757ed641535fd4a75fedc7ce9
   glog: c5d68082e772fa1c511173d6b30a9de2c05a69a2
-  middleware-react-native: e669eab32b32f3f798ba150e043a92b719e7776b
-  MiddlewareRum: 90091571a8a411f82016ac5f98a228f9f9949fa5
+  middleware-react-native: 96b0eb4d9c0aa7848a4f90d09595a3e22cd62573
+  MiddlewareRum: db94fd0891c8d6f6b8ceb9604ed7b95a2c08c595
   PLCrashReporter: db59ef96fa3d25f3650040d02ec2798cffee75f2
   RCT-Folly: cd21f1661364f975ae76b3308167ad66b09f53f5
   RCTRequired: 6dda55e483f75d2b43781d8ad5bd7df276a50981
   RCTTypeSafety: df0f2632f4e89938b9b9f6152b5e6c66fc6e969e
-  Reachability: 8bf74b755b2993968c344b465c13e602db2b1044
   React: 5373769b4a544945831d9c5d455212186d68f763
   React-callinvoker: 2c54fb73b27fdf9bd7772f36dcda23d76e0e7d14
   React-Codegen: 5184c6bfc67b177ba42c1f9e10f28518c110448e
@@ -1320,6 +1315,6 @@ SPEC CHECKSUMS:
   SwiftProtobuf: b109bd17979d7993a84da14b1e1fdd8b0ded934a
   Yoga: 4f53dc50008d626fa679c7a1cb4bed898f8c0bde
 
-PODFILE CHECKSUM: 8ad80e9dc1ea519a813f806d5f5c7ef21ca97791
+PODFILE CHECKSUM: 521d807034f8c75254c8dfe72b0edf5307fc95b4
 
 COCOAPODS: 1.17.0
