@@ -16,6 +16,8 @@ Maintaining this file:
 
 ## [Unreleased]
 
+## [2.3.3] - 2026-12-28
+
 ### Fixed
 
 - The Expo config plugin now adds Middleware's CocoaPods specs repo to
