@@ -11,24 +11,33 @@ jobs:
   release:
     name: release
     runs-on: ubuntu-latest
+    permissions:
+      # Push the release tag and create the GitHub release.
+      contents: write
+      # npm trusted publishing: npm swaps this job's OIDC token for a
+      # short-lived publish token, so no npm token is stored in the repo.
+      id-token: write
     steps:
       - name: checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: verify changelog
         run: python3 scripts/changelog.py check "$VERSION"
         env:
           VERSION: ${{ github.event.inputs.version }}
       - name: node
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 22
           registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or later; Node 22 ships npm 10.
+      - name: npm
+        run: npm install -g npm@^11.5.1
       - name: install
         run: npm install -g yarn && yarn
+      # Authenticates through the trusted publisher configured for this
+      # repo and release.yml on npmjs.com. Provenance is added automatically.
       - name: publish
         run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
       - name: Create and push tag
         run: |
           git config --global user.name "${{ github.actor }}"
