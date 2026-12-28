@@ -16,8 +16,8 @@
  *   compileSdkVersion    - min Android compileSdk             (default 35)
  *   iosDeploymentTarget  - min iOS deployment target          (default 13.0)
  *   jetifierIgnorelist   - add android.jetifier.ignorelist    (default true)
- *   reachabilityModularHeaders - Podfile `pod 'Reachability', :modular_headers => true`
- *                          unless the Podfile always uses frameworks (default true)
+ *   reachabilityModularHeaders - ignored since 2.3.3: MiddlewareRum 2.3.3+
+ *                          no longer depends on Reachability
  *   cocoapodsSpecsSource - add Middleware's CocoaPods specs repo as a Podfile
  *                          source, where new MiddlewareRum versions are
  *                          published (default true)
@@ -33,7 +33,6 @@ const {
 const {
   isVersionBelow,
   addCocoapodsSpecsSource,
-  addReachabilityModularHeaders,
   nextDeploymentTarget,
 } = require('./podfile');
 
@@ -42,7 +41,6 @@ const DEFAULTS = {
   compileSdkVersion: 35,
   iosDeploymentTarget: '13.0',
   jetifierIgnorelist: true,
-  reachabilityModularHeaders: true,
   cocoapodsSpecsSource: true,
 };
 
@@ -153,23 +151,11 @@ const withMiddlewareCocoapodsSpecs = (config, opts) =>
     return cfg;
   });
 
-/** See addReachabilityModularHeaders. */
-const withMiddlewareReachability = (config, opts) =>
-  withPodfile(config, (cfg) => {
-    if (opts.reachabilityModularHeaders) {
-      cfg.modResults.contents = addReachabilityModularHeaders(
-        cfg.modResults.contents
-      );
-    }
-    return cfg;
-  });
-
 const withMiddlewareRum = (config, options = {}) => {
   const opts = { ...DEFAULTS, ...options };
   config = withMiddlewareGradleProperties(config, opts);
   config = withMiddlewareKotlinVersion(config, opts);
   config = withMiddlewareDeploymentTarget(config, opts);
-  config = withMiddlewareReachability(config, opts);
   config = withMiddlewareCocoapodsSpecs(config, opts);
   return config;
 };

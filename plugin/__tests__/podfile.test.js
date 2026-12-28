@@ -2,7 +2,6 @@ const {
   SPECS_SOURCE,
   CDN_SOURCE,
   addCocoapodsSpecsSource,
-  addReachabilityModularHeaders,
   nextDeploymentTarget,
 } = require('../podfile');
 
@@ -41,28 +40,6 @@ describe('addCocoapodsSpecsSource', () => {
   it('runs once', () => {
     const once = addCocoapodsSpecsSource(EXPO_PODFILE);
     expect(addCocoapodsSpecsSource(once)).toBe(once);
-  });
-});
-
-describe('addReachabilityModularHeaders', () => {
-  it("adds the pod to Expo's Podfile, whose use_frameworks! lines are conditional", () => {
-    const out = addReachabilityModularHeaders(EXPO_PODFILE);
-    expect(out).toContain(
-      "pod 'Reachability', :modular_headers => true\n  use_expo_modules!"
-    );
-  });
-
-  it('skips a Podfile that always uses frameworks', () => {
-    const podfile = EXPO_PODFILE.replace(
-      '  use_expo_modules!',
-      '  use_frameworks!\n  use_expo_modules!'
-    );
-    expect(addReachabilityModularHeaders(podfile)).toBe(podfile);
-  });
-
-  it('runs once', () => {
-    const once = addReachabilityModularHeaders(EXPO_PODFILE);
-    expect(addReachabilityModularHeaders(once)).toBe(once);
   });
 });
 

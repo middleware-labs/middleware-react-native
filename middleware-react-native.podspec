@@ -17,8 +17,10 @@ Pod::Spec.new do |s|
   s.source_files = "ios/*.{h,m,mm,swift}"
 
   # Stable native SDK (2.1+ adds setNativeSession + exportRawSpans); brings
-  # PLCrashReporter/DeviceKit/SwiftProtobuf/SWCompression/Reachability transitively.
-  s.dependency "MiddlewareRum", "~> 2.3.1"
+  # PLCrashReporter/DeviceKit/SwiftProtobuf/SWCompression transitively. 2.3.3 is
+  # the first version without Reachability, whose missing module needed a
+  # Podfile workaround under static libraries.
+  s.dependency "MiddlewareRum", "~> 2.3.3"
 
   # React dependencies. `install_modules_dependencies` (react_native_pods.rb,
   # RN >= 0.71) wires the right pods for whichever architecture the host app
