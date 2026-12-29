@@ -1,5 +1,7 @@
 import {
+  StyleSheet,
   UIManager,
+  View,
   requireNativeComponent,
   type ViewProps,
 } from 'react-native';
@@ -8,6 +10,12 @@ import { MiddlewareRum, type ReactNativeConfiguration } from './middlewareRum';
 import React, { useEffect, type PropsWithChildren } from 'react';
 import { LINKING_ERROR } from './native';
 import { diag } from '@opentelemetry/api';
+import {
+  handleTouchCancel,
+  handleTouchEnd,
+  handleTouchStart,
+  setTapInstrumentationEnabled,
+} from './tapInstrumentation';
 
 type Props = PropsWithChildren<{
   configuration: ReactNativeConfiguration;
@@ -27,6 +35,7 @@ export const MiddlewareWrapper: React.FC<Props> = ({
     // Flip the flag first: if init throws, React re-renders and we must not
     // retry initialization on every render.
     isInitialized = true;
+    setTapInstrumentationEnabled(configuration.tapInstrumentation !== false);
     try {
       MiddlewareRum.init(configuration);
     } catch (e: any) {
@@ -35,8 +44,32 @@ export const MiddlewareWrapper: React.FC<Props> = ({
     }
   }
 
-  return <>{children}</>;
+  if (configuration.tapInstrumentation === false) {
+    return <>{children}</>;
+  }
+
+  return (
+    <View style={styles.root} {...tapCaptureProps}>
+      {children}
+    </View>
+  );
 };
+
+/**
+ * Capture-phase touch handlers see every touch in the app without becoming
+ * the responder, so presses, scrolls and gestures behave exactly as before.
+ * React Native dispatches them to every View, but its `ViewProps` type does
+ * not declare them.
+ */
+const tapCaptureProps = {
+  onTouchStartCapture: handleTouchStart,
+  onTouchEndCapture: handleTouchEnd,
+  onTouchCancelCapture: handleTouchCancel,
+} as Partial<ViewProps>;
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+});
 
 /**
  * Resolving the sanitized-view manager is best-effort: under the New

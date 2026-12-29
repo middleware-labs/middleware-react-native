@@ -16,6 +16,17 @@ Maintaining this file:
 
 ## [Unreleased]
 
+### Added
+
+- Taps are now recorded, so React Native sessions show taps on the timeline
+  and fill the heatmap. Each tap records where it landed, the screen, and the
+  tapped component with its `testID` or `accessibilityLabel` and visible
+  `<Text>`. Text input values are never recorded, and nothing inside
+  `MiddlewareSanitizedView` or under an `mw-no-capture` id contributes text.
+  `MiddlewareWrapper` now renders a `View` with `flex: 1` around your app for
+  this; pass `tapInstrumentation: false` to turn tap tracking off and render
+  your app as before.
+
 ## [2.3.3] - 2026-12-28
 
 ### Changed
