@@ -57,13 +57,23 @@ public class MiddlewareReactNativeModule extends ReactContextBaseJavaModule {
    * integer type, so every number crossing the bridge would otherwise be
    * exported as a double (a status of 200 arriving as 200.0). The JS
    * instrumentation sends the current HTTP names; http.status_code stays for
-   * any JS bundle still on the deprecated ones.
+   * any JS bundle still on the deprecated ones. The tap keys keep JS taps the
+   * same shape as the native SDKs' taps.
    */
   private static final Set<String> INTEGER_ATTRIBUTE_KEYS =
       Collections.unmodifiableSet(
           new HashSet<>(
               Arrays.asList(
-                  "http.response.status_code", "server.port", "http.status_code")));
+                  "http.response.status_code",
+                  "server.port",
+                  "http.status_code",
+                  // tap coordinates in dp, integers like the native SDK's taps
+                  "x",
+                  "y",
+                  "pageX",
+                  "pageY",
+                  "viewport.width",
+                  "viewport.height")));
   private final long moduleStartTime;
   private MiddlewareSpanExporter middlewareSpanExporter;
   private String nativeSessionId;

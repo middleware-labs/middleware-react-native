@@ -24,6 +24,7 @@ Middleware React Native Real User Monitoring SDK
 - AutoInstrumentaion JS Errors
 - AutoInstrumenation navigation tracking for `react-navigation`
 - AutoInstrumenation native crash errors
+- Tap tracking for the session timeline and heatmap
 - Custom Instrumenation using OpenTelemetry
 - Custom logging
 - RUM Session Tracking
@@ -391,6 +392,21 @@ The native SDK reports `slowRenders` and `frozenRenders` spans. To turn them off
 const MiddlewareConfig: ReactNativeConfiguration = {
     // ...
     slowRenderingDetection: false,
+};
+```
+
+### Tap tracking
+
+`MiddlewareWrapper` records every tap as a `tap` span: where it landed (in dp), the screen, and what was tapped. The target is the component that handles the press, named by its `testID` or `accessibilityLabel`, plus the visible `<Text>` inside it. Taps show on the session timeline and in the heatmap. Set a `testID` on the elements you care about so the heatmap's top elements read well.
+
+Text input values are never recorded. Nothing inside `MiddlewareSanitizedView`, and nothing under an element whose `testID` or `accessibilityLabel` contains `mw-no-capture`, contributes text.
+
+To record taps, `MiddlewareWrapper` renders a `View` with `flex: 1` around your app. To turn tap tracking off, and render your app without that `View`, pass `tapInstrumentation: false`:
+
+```js
+const MiddlewareConfig: ReactNativeConfiguration = {
+    // ...
+    tapInstrumentation: false,
 };
 ```
 

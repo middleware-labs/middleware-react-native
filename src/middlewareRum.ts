@@ -131,6 +131,18 @@ export interface ReactNativeConfiguration {
    * process, so a JS reload does not change this; relaunch the app.
    */
   slowRenderingDetection?: boolean;
+  /**
+   * Set to `false` to stop recording taps. When on (the default),
+   * `MiddlewareWrapper` records each tap as a `tap` span with its position,
+   * screen and target (component name, `testID` or `accessibilityLabel`, and
+   * the visible `<Text>` of the tapped element), which feeds the session
+   * timeline and the heatmap. Text input values are never read, and nothing
+   * inside `MiddlewareSanitizedView` or under an element whose `testID` or
+   * `accessibilityLabel` contains `mw-no-capture` contributes text.
+   * `MiddlewareWrapper` renders a `View` with `flex: 1` around your app for
+   * this; with `false` it renders your app as is.
+   */
+  tapInstrumentation?: boolean;
 }
 
 export interface MiddlewareRumType {
