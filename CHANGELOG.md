@@ -16,6 +16,8 @@ Maintaining this file:
 
 ## [Unreleased]
 
+## [2.3.4] - 2026-12-29
+
 ### Added
 
 - Taps are now recorded, so React Native sessions show taps on the timeline
